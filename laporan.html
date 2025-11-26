@@ -5,327 +5,154 @@
   <title>Laporan Keuangan</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #020617;
-      --accent: #22c55e;
-      --accent-soft: rgba(34, 197, 94, 0.1);
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --border: #1f2937;
-      --danger: #ef4444;
+    body{
+      margin:0;padding:16px;background:#0f172a;color:#fff;
+      font-family:system-ui;display:flex;justify-content:center;
     }
+    .card{
+      width:100%;max-width:700px;background:#020617;
+      padding:18px;border-radius:16px;border:1px solid #1f2937;
+    }
+    table{width:100%;border-collapse:collapse;margin-top:10px;}
+    th,td{padding:10px;border-bottom:1px solid #1f2937;}
+    th{color:#9ca3af;font-weight:500;text-align:left;}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    tr{
+      cursor:pointer;
+      transition:background .15s;
     }
+    tr:hover{ background:#1e293b; }
+    tr.selected{ background:#334155 !important; }
 
-    body {
-      background: radial-gradient(circle at top, #1f2937 0, #020617 45%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+    /* Panel aksi */
+    #aksi-panel{
+      margin-top:14px;
+      padding:12px;
+      border-radius:12px;
+      background:#1e293b;
+      border:1px solid #475569;
+      display:none;
     }
-
-    .app {
-      width: 100%;
-      max-width: 640px;
+    #aksi-panel button{
+      padding:10px 14px;
+      border:none;border-radius:10px;
+      cursor:pointer;font-weight:600;
+      margin-right:10px;
     }
-
-    .card {
-      background: linear-gradient(145deg, #020617, #020617);
-      border-radius: 20px;
-      padding: 18px 14px 14px;
-      border: 1px solid var(--border);
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.6),
-        0 0 0 1px rgba(15, 23, 42, 0.8);
-      backdrop-filter: blur(16px);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
-    }
-
-    h1 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-    }
-
-    .subtitle {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .btn-back {
-      border-radius: 999px;
-      border: none;
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.12s, transform 0.12s, opacity 0.12s;
-    }
-
-    .btn-back:active {
-      transform: translateY(1px) scale(0.98);
-      opacity: 0.85;
-    }
-
-    .summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-      margin-top: 6px;
-    }
-
-    .summary-item {
-      padding: 8px 8px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border);
-    }
-
-    .summary-label {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .summary-value {
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .summary-value.in {
-      color: var(--accent);
-    }
-
-    .summary-value.out {
-      color: var(--danger);
-    }
-
-    .summary-value.balance {
-      color: #fbbf24;
-    }
-
-    .table-wrapper {
-      width: 100%;
-      margin-top: 4px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.9);
-      overflow: hidden;
-    }
-
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 480px;
-      font-size: 0.8rem;
-    }
-
-    thead {
-      background: rgba(15, 23, 42, 0.95);
-    }
-
-    th, td {
-      padding: 8px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      font-weight: 500;
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
-
-    tbody tr:nth-child(even) {
-      background: rgba(15, 23, 42, 0.85);
-    }
-
-    .text-right {
-      text-align: right;
-    }
-
-    .empty {
-      padding: 12px 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    @media (min-width: 640px) {
-      body {
-        padding: 32px;
-      }
-      .card {
-        padding: 20px 18px 16px;
-      }
-      h1 {
-        font-size: 1.15rem;
-      }
-    }
+    .edit{background:#22c55e;color:#022c22;}
+    .hapus{background:#ef4444;color:white;}
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <h1>Laporan Keuangan</h1>
-          <p class="subtitle">Ringkasan transaksi yang sudah Anda simpan.</p>
-        </div>
-        <button class="btn-back" onclick="window.location.href='index.html'">
-          ← Kembali
-        </button>
-      </div>
 
-      <div class="summary">
-        <div class="summary-item">
-          <div class="summary-label">Total Masuk</div>
-          <div id="total-masuk" class="summary-value in">Rp 0</div>
-        </div>
-        <div class="summary-item">
-          <div class="summary-label">Total Keluar</div>
-          <div id="total-keluar" class="summary-value out">Rp 0</div>
-        </div>
-        <div class="summary-item">
-          <div class="summary-label">Saldo</div>
-          <div id="saldo" class="summary-value balance">Rp 0</div>
-        </div>
-      </div>
+<div class="card">
+  <h2>Laporan Keuangan</h2>
 
-      <div class="table-wrapper">
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Keterangan</th>
-                <th class="text-right">Masuk (Rp)</th>
-                <th class="text-right">Keluar (Rp)</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-laporan">
-              <!-- Data akan diisi via JS -->
-            </tbody>
-          </table>
-        </div>
-        <div id="empty-info" class="empty" style="display: none;">
-          Belum ada transaksi. Tambahkan dulu di halaman utama.
-        </div>
-      </div>
-    </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Keterangan</th>
+        <th>Masuk</th>
+        <th>Keluar</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <p id="empty" style="color:#9ca3af;display:none;margin-top:10px;">
+    Belum ada transaksi.
+  </p>
+
+  <!-- Panel Aksi -->
+  <div id="aksi-panel">
+    <strong>Aksi untuk transaksi terpilih:</strong><br><br>
+    <button class="edit" id="btn-edit">✏ Edit</button>
+    <button class="hapus" id="btn-hapus">🗑 Hapus</button>
   </div>
+</div>
 
-  <script>
-    function getTransaksi() {
-      try {
-        const data = localStorage.getItem('transaksi_keuangan');
-        return data ? JSON.parse(data) : [];
-      } catch (e) {
-        console.error(e);
-        return [];
-      }
-    }
+<script>
+function getTransaksi(){
+  return JSON.parse(localStorage.getItem("transaksi_keuangan")||"[]");
+}
+function simpan(list){
+  localStorage.setItem("transaksi_keuangan",JSON.stringify(list));
+}
 
-    function formatRupiah(angka) {
-      return 'Rp ' + angka.toLocaleString('id-ID');
-    }
+// Format tanggal dd-mm
+function tanggalDM(t){
+  const [y,m,d] = t.split("-");
+  return d+"-"+m;
+}
 
-    function renderLaporan() {
-      const tbody = document.getElementById('tbody-laporan');
-      const emptyInfo = document.getElementById('empty-info');
-      const totalMasukEl = document.getElementById('total-masuk');
-      const totalKeluarEl = document.getElementById('total-keluar');
-      const saldoEl = document.getElementById('saldo');
+let selectedId = null;
 
-      const list = getTransaksi();
+function hapusTransaksi(){
+  if(!selectedId) return;
+  if(!confirm("Hapus transaksi ini?")) return;
 
-      tbody.innerHTML = '';
+  let list = getTransaksi();
+  list = list.filter(t=>t.id!==selectedId);
+  simpan(list);
 
-      if (!list.length) {
-        emptyInfo.style.display = 'block';
-        totalMasukEl.textContent = 'Rp 0';
-        totalKeluarEl.textContent = 'Rp 0';
-        saldoEl.textContent = 'Rp 0';
-        return;
-      }
+  selectedId = null;
+  document.getElementById("aksi-panel").style.display = "none";
+  render();
+}
 
-      emptyInfo.style.display = 'none';
+function editTransaksi(){
+  if(!selectedId) return;
+  location.href = "index.html?edit=" + selectedId;
+}
 
-      // sort berdasarkan tanggal (terbaru ke lama)
-      list.sort((a, b) => {
-        if (a.tanggal === b.tanggal) {
-          return a.id - b.id;
-        }
-        return a.tanggal < b.tanggal ? 1 : -1;
-      });
+function render(){
+  const tbody = document.getElementById("tbody");
+  const empty = document.getElementById("empty");
+  const aksiPanel = document.getElementById("aksi-panel");
 
-      let totalMasuk = 0;
-      let totalKeluar = 0;
+  const list = getTransaksi();
+  tbody.innerHTML = "";
+  aksiPanel.style.display = "none";
+  selectedId = null;
 
-      list.forEach(item => {
-        const tr = document.createElement('tr');
+  if(list.length===0){
+    empty.style.display="block";
+    return;
+  }
+  empty.style.display="none";
 
-        const tdTanggal = document.createElement('td');
-        tdTanggal.textContent = item.tanggal;
+  list.sort((a,b)=>b.id - a.id);
 
-        const tdKet = document.createElement('td');
-        tdKet.textContent = item.keterangan;
+  list.forEach(t=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${tanggalDM(t.tanggal)}</td>
+      <td>${t.keterangan}</td>
+      <td>${t.masuk? t.masuk.toLocaleString("id-ID"):"-"}</td>
+      <td>${t.keluar? t.keluar.toLocaleString("id-ID"):"-"}</td>
+    `;
 
-        const tdMasuk = document.createElement('td');
-        tdMasuk.className = 'text-right';
-        tdMasuk.textContent = item.masuk ? item.masuk.toLocaleString('id-ID') : '-';
+    // Event klik row
+    tr.addEventListener("click", function(){
+      document.querySelectorAll("tr").forEach(r=>r.classList.remove("selected"));
+      tr.classList.add("selected");
 
-        const tdKeluar = document.createElement('td');
-        tdKeluar.className = 'text-right';
-        tdKeluar.textContent = item.keluar ? item.keluar.toLocaleString('id-ID') : '-';
+      selectedId = t.id;
 
-        totalMasuk += Number(item.masuk || 0);
-        totalKeluar += Number(item.keluar || 0);
+      aksiPanel.style.display = "block";
+    });
 
-        tr.appendChild(tdTanggal);
-        tr.appendChild(tdKet);
-        tr.appendChild(tdMasuk);
-        tr.appendChild(tdKeluar);
+    tbody.appendChild(tr);
+  });
+}
 
-        tbody.appendChild(tr);
-      });
+// Tombol aksi
+document.getElementById("btn-edit").onclick = editTransaksi;
+document.getElementById("btn-hapus").onclick = hapusTransaksi;
 
-      const saldo = totalMasuk - totalKeluar;
+document.addEventListener("DOMContentLoaded",render);
+</script>
 
-      totalMasukEl.textContent = formatRupiah(totalMasuk);
-      totalKeluarEl.textContent = formatRupiah(totalKeluar);
-      saldoEl.textContent = formatRupiah(saldo);
-    }
-
-    document.addEventListener('DOMContentLoaded', renderLaporan);
-  </script>
 </body>
 </html>
