@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kelola Keuangan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.1);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      border: 1px solid var(--border);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(16px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge-summary {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top left, #22c55e22, #020617);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input::placeholder {
+      color: #4b5563;
+    }
+
+    input:focus {
+      border-color: rgba(34, 197, 94, 0.6);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.5);
+      background: #020617;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    button {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      color: #022c22;
+      box-shadow:
+        0 12px 30px rgba(34, 197, 94, 0.45),
+        0 0 0 1px rgba(15, 23, 42, 0.7);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+      opacity: 0.9;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      min-height: 18px;
+      color: var(--muted);
+    }
+
+    .status.success {
+      color: var(--accent);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 32px;
+      }
+      .card {
+        padding: 24px 22px 22px;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="card-header">
+        <div class="title-wrap">
+          <h1>
+            Keuangan Harian
+            <span class="pill">v1.0</span>
+          </h1>
+          <p class="subtitle">Catat arus kas kecil dengan cepat & rapi.</p>
+        </div>
+        <div class="badge-summary">
+          <span class="dot"></span>
+          Data tersimpan di perangkat
+        </div>
+      </div>
+
+      <form id="form-transaksi">
+        <div class="field">
+          <label for="tanggal">Tanggal</label>
+          <input type="date" id="tanggal" required />
+        </div>
+
+        <div class="field">
+          <label for="keterangan">Keterangan</label>
+          <input
+            type="text"
+            id="keterangan"
+            placeholder="Contoh: Gaji, Belanja warung"
+            required
+          />
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label for="masuk">Masuk (Rp)</label>
+            <input
+              type="number"
+              id="masuk"
+              min="0"
+              step="100"
+              placeholder="0"
+            />
+          </div>
+
+          <div class="field">
+            <label for="keluar">Keluar (Rp)</label>
+            <input
+              type="number"
+              id="keluar"
+              min="0"
+              step="100"
+              placeholder="0"
+            />
+          </div>
+        </div>
+
+        <p class="hint">
+          Isi salah satu: <strong>Masuk</strong> atau <strong>Keluar</strong>.
+        </p>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">
+            + Simpan Transaksi
+          </button>
+          <button type="button" class="btn-secondary" id="btn-laporan">
+            Lihat Laporan
+          </button>
+        </div>
+
+        <div id="status" class="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form-transaksi');
+    const statusEl = document.getElementById('status');
+    const btnLaporan = document.getElementById('btn-laporan');
+
+    // Set tanggal default = hari ini
+    const tanggalInput = document.getElementById('tanggal');
+    const today = new Date().toISOString().split('T')[0];
+    tanggalInput.value = today;
+
+    function getTransaksi() {
+      try {
+        const data = localStorage.getItem('transaksi_keuangan');
+        return data ? JSON.parse(data) : [];
+      } catch (e) {
+        console.error(e);
+        return [];
+      }
+    }
+
+    function simpanTransaksi(list) {
+      localStorage.setItem('transaksi_keuangan', JSON.stringify(list));
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      statusEl.textContent = '';
+      statusEl.className = 'status';
+
+      const tanggal = document.getElementById('tanggal').value;
+      const keterangan = document.getElementById('keterangan').value.trim();
+      const masukRaw = document.getElementById('masuk').value;
+      const keluarRaw = document.getElementById('keluar').value;
+
+      const masuk = masukRaw === '' ? 0 : Number(masukRaw);
+      const keluar = keluarRaw === '' ? 0 : Number(keluarRaw);
+
+      if (!tanggal || !keterangan) {
+        statusEl.textContent = 'Tanggal dan keterangan wajib diisi.';
+        statusEl.classList.add('error');
+        return;
+      }
+
+      if (masuk <= 0 && keluar <= 0) {
+        statusEl.textContent = 'Isi minimal salah satu: Masuk atau Keluar.';
+        statusEl.classList.add('error');
+        return;
+      }
+
+      const transaksiBaru = {
+        id: Date.now(),
+        tanggal,
+        keterangan,
+        masuk,
+        keluar
+      };
+
+      const list = getTransaksi();
+      list.push(transaksiBaru);
+      simpanTransaksi(list);
+
+      form.reset();
+      tanggalInput.value = today;
+
+      statusEl.textContent = 'Transaksi tersimpan.';
+      statusEl.classList.add('success');
+
+      setTimeout(() => {
+        statusEl.textContent = '';
+        statusEl.className = 'status';
+      }, 2000);
+    });
+
+    btnLaporan.addEventListener('click', function () {
+      window.location.href = 'laporan.html';
+    });
+  </script>
+</body>
+  </html>
